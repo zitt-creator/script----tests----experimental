@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS // Open-Archive Broadcast, Science Crawler & Global News Terminal</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- HLS.js for .m3u8 Adaptive Live TV & Archive Video Streams -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            hud: {
+              950: '#06080d',
+              900: '#0b0f17',
+              850: '#101622',
+              800: '#161e2e',
+              700: '#222d44',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Dark Scrollbars & Seamless Continuous Marquee Keyframes */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06080d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222d44;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    @keyframes bottomTickerScroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .bottom-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: bottomTickerScroll var(--ticker-duration, 85s) linear infinite;
+    }
+
+    .bottom-ticker-wrapper:hover .bottom-ticker-track,
+    .ticker-paused .bottom-ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .live-dot {
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-hud-950 text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden pb-14">
+<br>
+<a href="http://ledene.net">back to home..  . ./.</a>
+<br
+  <!-- =====================================================================
+       TOP COMMAND HEADER & PERSISTENT WORKAROUND TELEMETRY BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-hud-950/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
+    <div class="max-w-[1800px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-emerald-500 flex items-center justify-center font-mono font-extrabold text-white shadow-md shadow-sky-500/20 shrink-0">
+          NX
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-sm sm:text-base text-white">NEXUS // OPEN ARCHIVE &amp; GLOBAL WIRE</span>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              <span>PERSISTENT FALLBACK ENGINE</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            Multi-Format Science/News Player • Open Library &amp; Science Crawler • Official Public Broadcaster Wire
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Anchors & Resilience Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+        <a href="#section-player-crawler" class="px-2.5 py-1.5 rounded-lg bg-hud-850 hover:bg-hud-800 border border-slate-800 text-sky-300 transition">
+          1. PLAYER &amp; ARCHIVES
+        </a>
+        <a href="#section-global-news-wire" class="px-2.5 py-1.5 rounded-lg bg-hud-850 hover:bg-hud-800 border border-slate-800 text-amber-300 transition">
+          2. GLOBAL NEWS WIRE
+        </a>
+
+        <!-- Live Gateway Health Indicator -->
+        <div id="gatewayHealthBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+          <span id="gatewayDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="gatewayStatusLabel">MESH: 5 RELAYS READY</span>
+        </div>
+
+        <!-- Persistent Workaround Drawer Button -->
+        <button onclick="toggleWorkaroundModal()"
+          class="px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-200 font-semibold transition flex items-center gap-1.5">
+          <span>🛡</span>
+          <span>WORKAROUND &amp; MIRRORS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Non-Blocking Toast Banner (Replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-14 right-4 z-50 hidden max-w-md bg-hud-850 border border-sky-500/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl backdrop-blur-md transition-all">
+    <div class="flex items-start justify-between gap-3">
+      <div class="text-xs sm:text-sm" id="toastMessage">System ready</div>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-white font-mono text-xs">✕</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 1: MULTI-FORMAT SCIENCE & NEWS VIDEO PLAYER + OPEN ARCHIVE CRAWLER
+       ===================================================================== -->
+  <section id="section-player-crawler" class="max-w-[1800px] mx-auto px-3 sm:px-6 pt-5 pb-6 space-y-5">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+      <!-- LEFT COLUMN (7 COLS): MULTI-FORMAT PLAYER & LIVE BROADCAST DECK -->
+      <div class="xl:col-span-7 flex flex-col gap-4">
+        <div class="bg-hud-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-xl">
+          <!-- Player Header Bar -->
+          <div class="px-4 py-2.5 bg-hud-850 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="streamFormatBadge" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono text-[11px] font-bold uppercase shrink-0">
+                HLS LIVE
+              </span>
+              <h1 id="nowPlayingTitle" class="text-sm sm:text-base font-semibold text-white truncate">
+                NASA TV Public — Live Science &amp; Space Broadcast
+              </h1>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[11px] text-slate-400 shrink-0">
+              <span id="playerBitrateText">AUTO ABR</span>
+              <span>•</span>
+              <span id="playerFallbackIndicator" class="text-emerald-400">DIRECT / MIRROR READY</span>
+            </div>
+          </div>
+
+          <!-- Responsive 16:9 Viewport -->
+          <div class="relative w-full aspect-video bg-black overflow-hidden">
+            <video id="nativeVideo" class="w-full h-full object-contain bg-black" controls playsinline crossorigin="anonymous"></video>
+            <iframe id="embedIframe" class="w-full h-full hidden border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+
+            <!-- Unreachable Stream Automatic Workaround Overlay -->
+            <div id="playerOverlay" class="hidden absolute inset-0 bg-hud-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+              <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 font-mono font-bold mb-3">!</div>
+              <p id="playerOverlayTitle" class="text-sm sm:text-base font-bold text-white">Source Unreachable — Engaging Persistent Workaround</p>
+              <p id="playerOverlaySub" class="text-xs text-slate-300 mt-1 max-w-lg font-mono"></p>
+              <div class="flex flex-wrap justify-center gap-2 mt-4">
+                <button onclick="engageStreamWorkaround()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-md">
+                  ⚡ Auto-Switch to Reachable Archive / Mirror
+                </button>
+                <button onclick="retryCurrentStreamWithProxy()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+                  Route via Multi-Proxy Relay
+                </button>
+                <button onclick="openCurrentExternally()" class="px-3.5 py-2 rounded-xl bg-hud-800 hover:bg-hud-700 border border-slate-700 text-slate-200 text-xs transition">
+                  Open Direct Source ↗
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stream Input, Crawler & Playback Controls -->
+          <div class="p-3 sm:p-4 bg-hud-900 border-t border-slate-800 space-y-3">
+            <form onsubmit="handleCustomStreamSubmit(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="customStreamInput" type="text"
+                placeholder="Paste any .m3u8, .mp4, .webm, YouTube URL, or unreachable webpage to play/salvage..."
+                class="flex-1 bg-hud-950 border border-slate-700/90 focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none font-mono" />
+              <div class="flex gap-2">
+                <button type="submit"
+                  class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm transition shadow-md shadow-sky-600/20">
+                  ▶ PLAY STREAM
+                </button>
+                <button type="button" onclick="crawlInputUrl()"
+                  class="px-3.5 py-2 rounded-xl bg-hud-850 hover:bg-hud-800 border border-slate-700 text-emerald-300 font-mono text-xs transition"
+                  title="Crawl URL via multi-proxy & Wayback snapshot fallback">
+                  🕷 CRAWL / SALVAGE
+                </button>
+              </div>
+            </form>
+
+            <!-- Quality, Speed, Anti-Stutter & PiP Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="flex items-center gap-1.5 bg-hud-850 border border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-300 font-mono text-[11px]">
+                  <span>QUALITY:</span>
+                  <select id="hlsQualitySelect" onchange="changeHlsQuality(this.value)" class="bg-transparent text-sky-400 font-bold focus:outline-none">
+                    <option value="-1">AUTO (ABR)</option>
+                  </select>
+                </label>
+
+                <label class="flex items-center gap-1.5 bg-hud-850 border border-slate-800 rounded-xl px-2.5 py-1.5 text-slate-300 font-mono text-[11px]">
+                  <span>SPEED:</span>
+                  <select id="playbackRateSelect" onchange="changePlaybackRate(this.value)" class="bg-transparent text-sky-400 font-bold focus:outline-none">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                </label>
+
+                <button id="antiStutterBtn" onclick="toggleAntiStutter()"
+                  class="px-2.5 py-1.5 rounded-xl bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-300 font-mono text-[11px] transition">
+                  🛡 BUFFER: STANDARD
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick="togglePictureInPicture()"
+                  class="px-3 py-1.5 rounded-xl bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 font-mono text-[11px] transition">
+                  ⧉ PiP
+                </button>
+                <button onclick="copyCurrentStreamUrl()"
+                  class="px-3 py-1.5 rounded-xl bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 font-mono text-[11px] transition">
+                  📋 COPY URL
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCIENCE & GLOBAL NEWS LIVE BROADCAST SWITCHER DECK -->
+        <div class="bg-hud-900 border border-slate-800/90 rounded-2xl p-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+              <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">
+                Science, Space &amp; Global News Broadcast Switcher
+              </h2>
+            </div>
+            <div class="flex items-center gap-1 font-mono text-[11px]">
+              <button onclick="filterChannels('ALL')" class="ch-filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white" data-region="ALL">ALL</button>
+              <button onclick="filterChannels('SCIENCE')" class="ch-filter-btn px-2.5 py-1 rounded-lg bg-hud-850 text-slate-400 hover:text-white" data-region="SCIENCE">SCIENCE / ARCHIVE</button>
+              <button onclick="filterChannels('NEWS')" class="ch-filter-btn px-2.5 py-1 rounded-lg bg-hud-850 text-slate-400 hover:text-white" data-region="NEWS">GLOBAL NEWS</button>
+            </div>
+          </div>
+
+          <div id="liveChannelGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- RESILIENT URL CRAWLER, WAYBACK SNAPSHOT & READER INSPECTOR -->
+        <div class="bg-hud-900 border border-slate-800/90 rounded-2xl p-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-emerald-400 font-mono text-xs">◉</span>
+              <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200">
+                Resilient URL Crawler, Cached Snapshot &amp; Media Extractor
+              </h2>
+            </div>
+            <span id="inspectorBadge" class="font-mono text-[11px] text-slate-400">Multi-proxy + Wayback Machine fallback active</span>
+          </div>
+
+          <div id="inspectorContent" class="text-xs sm:text-sm text-slate-300 bg-hud-950/80 border border-slate-800/80 rounded-xl p-3.5 space-y-2.5 max-h-72 overflow-y-auto">
+            <p class="text-slate-400 leading-relaxed">
+              Click <span class="text-sky-400 font-mono">Salvage / Crawl</span> on any headline or paste any URL above. If a target domain is unreachable, blocked, or offline, NEXUS automatically chains through <span class="text-emerald-400 font-mono">CORS relays → Jina Reader text extraction → Internet Archive Wayback Machine snapshots</span> and surfaces any playable <span class="text-sky-400 font-mono">.mp4 / .m3u8 / .webm</span> streams or archived videos instead.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5 COLS): OPEN SCIENCE, ARCHIVES, LIBRARIES & LIVE WEB SEARCH -->
+      <div class="xl:col-span-5 flex flex-col gap-4">
+        <div class="bg-hud-900 border border-slate-800/90 rounded-2xl p-4 shadow-xl flex flex-col h-full">
+          <!-- Persistent Full Live-Web Search Header -->
+          <div class="space-y-3 pb-3 border-b border-slate-800">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                <span class="text-sky-400">⌕</span>
+                <span>Open Science, News, Archive &amp; Library Crawler</span>
+              </h2>
+              <span id="searchStatusIndicator" class="font-mono text-[11px] text-emerald-400">PERSISTENT LIVE INDEX</span>
+            </div>
+
+            <form onsubmit="executeUnifiedSearch(event)" class="flex gap-2">
+              <input id="unifiedSearchInput" type="search"
+                placeholder="Search arXiv/OpenAlex science, Internet Archive films, Open Library books, news..."
+                class="flex-1 bg-hud-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none" />
+              <button type="submit"
+                class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm transition shrink-0 shadow-md shadow-sky-600/20">
+                SEARCH
+              </button>
+            </form>
+
+            <!-- Open Knowledge Category Tabs -->
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <button onclick="setSearchTab('ALL')" class="search-tab-btn px-2.5 py-1.5 rounded-xl bg-sky-600 text-white font-semibold" data-tab="ALL">
+                ALL OPEN SOURCES
+              </button>
+              <button onclick="setSearchTab('ARCHIVE_VIDEO')" class="search-tab-btn px-2.5 py-1.5 rounded-xl bg-hud-850 text-slate-300 hover:text-white border border-slate-800" data-tab="ARCHIVE_VIDEO">
+                🎬 ARCHIVE VIDEO
+              </button>
+              <button onclick="setSearchTab('SCIENCE')" class="search-tab-btn px-2.5 py-1.5 rounded-xl bg-hud-850 text-slate-300 hover:text-white border border-slate-800" data-tab="SCIENCE">
+                🔬 OPEN SCIENCE
+              </button>
+              <button onclick="setSearchTab('LIBRARY')" class="search-tab-btn px-2.5 py-1.5 rounded-xl bg-hud-850 text-slate-300 hover:text-white border border-slate-800" data-tab="LIBRARY">
+                📚 OPEN LIBRARY
+              </button>
+              <button onclick="setSearchTab('NEWS')" class="search-tab-btn px-2.5 py-1.5 rounded-xl bg-hud-850 text-slate-300 hover:text-white border border-slate-800" data-tab="NEWS">
+                📰 NEWS &amp; WEB
+              </button>
+            </div>
+
+            <!-- Preset Discovery Queries -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-mono">
+              <span class="text-slate-500 shrink-0">EXPLORE:</span>
+              <button onclick="quickArchiveTopic('Apollo Spaceflight NASA Archive')" class="px-2.5 py-1 rounded-lg bg-hud-850 hover:bg-hud-800 text-slate-300 shrink-0 border border-slate-800">Apollo NASA</button>
+              <button onclick="quickArchiveTopic('Quantum Computing Physics')" class="px-2.5 py-1 rounded-lg bg-hud-850 hover:bg-hud-800 text-slate-300 shrink-0 border border-slate-800">Quantum Physics</button>
+              <button onclick="quickArchiveTopic('Climate Earth Observation')" class="px-2.5 py-1 rounded-lg bg-hud-850 hover:bg-hud-800 text-slate-300 shrink-0 border border-slate-800">Earth Science</button>
+              <button onclick="quickArchiveTopic('History of Science Documentary')" class="px-2.5 py-1 rounded-lg bg-hud-850 hover:bg-hud-800 text-slate-300 shrink-0 border border-slate-800">Science History</button>
+              <button onclick="quickArchiveTopic('Open Source Artificial Intelligence')" class="px-2.5 py-1 rounded-lg bg-hud-850 hover:bg-hud-800 text-slate-300 shrink-0 border border-slate-800">Open AI</button>
+            </div>
+          </div>
+
+          <!-- Unified Crawler Results List -->
+          <div id="searchResultsContainer" class="mt-3 space-y-3 overflow-y-auto max-h-[820px] pr-1">
+            <!-- Populated dynamically with live science, archive video, library & news results -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECTION 2: INTEGRATED GLOBAL NEWS HEADLINES WIRE (globalnewsheadlines.html)
+       ===================================================================== -->
+  <section id="section-global-news-wire" class="max-w-[1800px] mx-auto px-3 sm:px-6 py-6 border-t border-slate-800/90 space-y-5">
+    <!-- Section 2 Editorial Newsroom Banner -->
+    <div class="bg-hud-900 border border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Global Official News Wire</h2>
+            <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="liveStatusText">Connecting...</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Persistent Live-Search &amp; Official Public Broadcaster RSS Aggregator (with Automatic Mirror &amp; Archive Fallback)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start sm:self-auto">
+        <button
+          id="refreshBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-hud-850 hover:bg-hud-800 text-slate-100 border border-slate-700 transition active:scale-95 cursor-pointer"
+          title="Re-fetch live feeds from official sources & mirror gateways"
+        >
+          <svg id="refreshIcon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh Global Wires</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Source Filter Controls Card (Dark-Mode Adapted from globalnewsheadlines.html) -->
+    <div class="bg-hud-900 rounded-2xl border border-slate-800/90 shadow-xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+        <!-- Live Search Input -->
+        <div class="relative flex-1">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+            <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+          </div>
+          <input
+            id="wireSearchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="Live-search global headlines & trigger deep live-web wire query (e.g., economy, climate, politics, tech, Europe, AI)..."
+            class="block w-full rounded-xl border border-slate-700 bg-hud-950 pl-10 pr-24 py-3 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition"
+          />
+          <button
+            id="clearWireSearchBtn"
+            type="button"
+            class="hidden absolute inset-y-1.5 right-2 px-3 rounded-lg text-xs font-medium bg-hud-800 hover:bg-hud-700 text-slate-200 transition cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+
+        <!-- Quick Topic Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium text-slate-400 mr-1">Quick topics:</span>
+          <button type="button" data-topic="economy" class="wire-topic-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 transition cursor-pointer">Economy</button>
+          <button type="button" data-topic="climate" class="wire-topic-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 transition cursor-pointer">Climate</button>
+          <button type="button" data-topic="politics" class="wire-topic-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 transition cursor-pointer">Politics</button>
+          <button type="button" data-topic="tech" class="wire-topic-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 transition cursor-pointer">Tech</button>
+          <button type="button" data-topic="Europe" class="wire-topic-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 transition cursor-pointer">Europe</button>
+          <button type="button" data-topic="science" class="wire-topic-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-hud-850 hover:bg-hud-800 border border-slate-800 text-slate-200 transition cursor-pointer">Science</button>
+        </div>
+      </div>
+
+      <!-- Official Public Broadcaster Source Toggles -->
+      <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div id="sourceToggles" class="flex flex-wrap items-center gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <div class="flex items-center gap-3 text-xs text-slate-400 shrink-0">
+          <button id="selectAllSourcesBtn" type="button" class="hover:text-sky-300 font-medium underline underline-offset-2 cursor-pointer">
+            Enable All
+          </button>
+          <span>•</span>
+          <span id="resultCounter" class="font-mono font-medium text-slate-200">0 headlines</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Global News Table Container -->
+    <div class="bg-hud-900 rounded-2xl border border-slate-800/90 shadow-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-hud-850 border-b border-slate-800 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+              <th scope="col" class="py-3.5 px-4 w-28 whitespace-nowrap">Published</th>
+              <th scope="col" class="py-3.5 px-4 w-44 whitespace-nowrap">Official Source</th>
+              <th scope="col" class="py-3.5 px-4">Short Headline &amp; Summary Line</th>
+              <th scope="col" class="py-3.5 px-4 w-48 text-right whitespace-nowrap">Reachable Actions</th>
+            </tr>
+          </thead>
+          <tbody id="newsTableBody" class="divide-y divide-slate-800/80 text-sm">
+            <!-- Initial Skeleton Rows -->
+            <tr class="animate-pulse">
+              <td class="py-3.5 px-4"><div class="h-4 w-16 bg-hud-800 rounded"></div></td>
+              <td class="py-3.5 px-4"><div class="h-5 w-28 bg-hud-800 rounded-full"></div></td>
+              <td class="py-3.5 px-4"><div class="h-4 w-3/4 bg-hud-800 rounded"></div></td>
+              <td class="py-3.5 px-4 text-right"><div class="h-4 w-24 bg-hud-800 rounded ml-auto"></div></td>
+            </tr>
+            <tr class="animate-pulse">
+              <td class="py-3.5 px-4"><div class="h-4 w-16 bg-hud-800 rounded"></div></td>
+              <td class="py-3.5 px-4"><div class="h-5 w-28 bg-hud-800 rounded-full"></div></td>
+              <td class="py-3.5 px-4"><div class="h-4 w-2/3 bg-hud-800 rounded"></div></td>
+              <td class="py-3.5 px-4 text-right"><div class="h-4 w-24 bg-hud-800 rounded ml-auto"></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Footer Metadata -->
+      <div class="px-4 py-3 bg-hud-850 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
+        <div>
+          Official Public Broadcasters: BBC World • Tagesschau (ARD) • Deutsche Welle (DW) • France 24 • Al Jazeera • Live GDELT/Wiki News Fallback
+        </div>
+        <div id="lastUpdatedText" class="font-mono">Last synced: —</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PERSISTENT BOTTOM GLOBAL HEADLINES TICKER MARQUEE
+       ===================================================================== -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 h-11 bg-hud-950/95 backdrop-blur-md border-t border-slate-800 shadow-2xl flex items-center overflow-hidden">
+    <!-- Left Breaking Wire Badge -->
+    <div class="flex items-center gap-2 px-3 sm:px-4 h-full bg-red-600 text-white font-mono text-xs font-bold tracking-wider uppercase shrink-0 z-10 shadow-md">
+      <span class="w-2 h-2 rounded-full bg-white live-dot"></span>
+      <span>GLOBAL WIRE</span>
+    </div>
+
+    <!-- Source Filter Pill on Ticker -->
+    <button id="bottomTickerFilterBtn" onclick="cycleBottomTickerFilter()"
+      class="hidden sm:flex items-center gap-1.5 px-3 h-full bg-hud-850 hover:bg-hud-800 border-r border-slate-800 font-mono text-[11px] text-sky-400 shrink-0 transition cursor-pointer"
+      title="Cycle ticker source filter">
+      <span id="bottomTickerFilterLabel">ALL WIRES</span>
+    </button>
+
+    <!-- Continuous Scrolling Marquee Viewport -->
+    <div id="bottomTickerViewport" class="bottom-ticker-wrapper relative flex-1 overflow-hidden h-full flex items-center cursor-pointer">
+      <div id="bottomTickerTrack" class="bottom-ticker-track items-center gap-8 px-4 text-xs sm:text-sm font-medium text-slate-200">
+        <span class="text-slate-400 font-mono">Synchronizing persistent global news wires (BBC, Tagesschau ARD, Deutsche Welle, France 24, Al Jazeera)...</span>
+      </div>
+    </div>
+
+    <!-- Ticker Pause / Refresh Controls -->
+    <div class="flex items-center gap-1 px-2.5 h-full bg-hud-900 border-l border-slate-800 shrink-0">
+      <button id="bottomTickerPauseBtn" onclick="toggleBottomTickerPause()"
+        class="p-1.5 rounded-lg hover:bg-hud-800 text-slate-300 hover:text-white transition font-mono text-xs cursor-pointer"
+        title="Pause or resume bottom headlines ticker">
+        ❚❚
+      </button>
+      <button onclick="loadAllFeeds(true)"
+        class="p-1.5 rounded-lg hover:bg-hud-800 text-sky-400 hover:text-sky-300 transition font-mono text-xs cursor-pointer"
+        title="Force refresh global headlines">
+        ↻
+      </button>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       PERSISTENT WORKAROUND & MIRROR ENGINE CONFIGURATION MODAL
+       ===================================================================== -->
+  <div id="workaroundModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-hud-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span class="text-emerald-400">🛡</span>
+            <span>Persistent Unreachable-Connection &amp; Archive Workaround Engine</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Automatically bypasses dead links, CORS restrictions, and geo-blocked streams using multi-proxy relays, Jina text extraction, and Internet Archive snapshots.
+          </p>
+        </div>
+        <button onclick="toggleWorkaroundModal()" class="p-2 rounded-xl bg-hud-850 hover:bg-hud-800 text-slate-300 font-mono text-xs cursor-pointer">✕</button>
+      </div>
+
+      <!-- Relay & Snapshot Chain Status -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono text-xs">
+        <div class="bg-hud-950 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-500 text-[10px]">TIER 1: CORS RELAY MESH</div>
+          <div class="text-emerald-400 font-bold mt-1">AllOrigins / CodeTabs / RSS2JSON</div>
+        </div>
+        <div class="bg-hud-950 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-500 text-[10px]">TIER 2: READABLE TEXT MIRROR</div>
+          <div class="text-sky-400 font-bold mt-1">Jina AI Reader + Wikipedia Live</div>
+        </div>
+        <div class="bg-hud-950 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-500 text-[10px]">TIER 3: ARCHIVE SNAPSHOTS</div>
+          <div class="text-amber-400 font-bold mt-1">Wayback CDX + Archive.org MP4</div>
+        </div>
+      </div>
+
+      <!-- Custom Bridge Gateway Configuration -->
+      <div class="space-y-2.5 bg-hud-950 border border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Custom Relay Gateway Template</span>
+          <span class="font-mono text-[11px] text-emerald-400">AUTO-FAILOVER ENABLED</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Provide an optional custom proxy URL containing <code class="text-sky-300">{url}</code> to prioritize it before the built-in 5-tier fallback chain.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="customProxyInput" type="text"
+            placeholder="e.g. https://api.allorigins.win/raw?url={url}"
+            class="flex-1 bg-hud-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-500" />
+          <button onclick="saveCustomProxy()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition cursor-pointer">
+            SAVE RELAY
+          </button>
+        </div>
+      </div>
+
+      <!-- Salvage Any Unreachable URL Immediately -->
+      <div class="space-y-2.5 bg-hud-950 border border-slate-800 rounded-xl p-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Instant Unreachable Link Salvager</span>
+        <p class="text-xs text-slate-400">
+          Paste any unreachable article, science paper, or video page URL to extract its readable text, cached Wayback Machine snapshot, and related playable archive videos.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="modalSalvageInput" type="text"
+            placeholder="https://example.com/unreachable-article-or-video"
+            class="flex-1 bg-hud-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+          <button onclick="runModalSalvage()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition cursor-pointer">
+            SALVAGE NOW
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       UNIFIED JAVASCRIPT ENGINE
+       ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. BROADCAST CHANNELS, OFFICIAL RSS SOURCES & FALLBACK RELAYS
+     * =========================================================================
+     */
+    const BROADCAST_CHANNELS = [
+      {
+        id: 'nasa_tv',
+        name: 'NASA TV',
+        network: 'NASA Public Science',
+        category: 'SCIENCE',
+        lang: 'EN',
+        type: 'hls',
+        url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8',
+        fallbackUrl: 'https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ',
+        archiveQuery: 'NASA Spaceflight Science Documentary'
+      },
+      {
+        id: 'esa_space',
+        name: 'ESA Web TV',
+        network: 'European Space Agency',
+        category: 'SCIENCE',
+        lang: 'EN',
+        type: 'youtube',
+        url: 'https://www.youtube.com/embed/live_stream?channel=UCIBaDdJYfg-hkfv0320026A',
+        archiveQuery: 'European Space Agency Science'
+      },
+      {
+        id: 'iss_earth',
+        name: 'ISS Earth View',
+        network: 'Orbital Science Feed',
+        category: 'SCIENCE',
+        lang: 'EN',
+        type: 'youtube',
+        url: 'https://www.youtube.com/embed/P9C25Un7xaM?autoplay=1',
+        archiveQuery: 'International Space Station Earth Observation'
+      },
+      {
+        id: 'tagesschau24',
+        name: 'Tagesschau24',
+        network: 'ARD Germany',
+        category: 'NEWS',
+        lang: 'DE',
+        type: 'hls',
+        url: 'https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8',
+        fallbackUrl: 'https://www.youtube.com/embed/live_stream?channel=UC5NOEUbkLheQcaaRldYW5GA',
+        archiveQuery: 'Tagesschau ARD News Archive'
+      },
+      {
+        id: 'dw_en',
+        name: 'DW News',
+        network: 'Deutsche Welle',
+        category: 'NEWS',
+        lang: 'EN',
+        type: 'hls',
+        url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8',
+        fallbackUrl: 'https://www.youtube.com/embed/live_stream?channel=UCknLrEdhRCp1aegoMqRaCZg',
+        archiveQuery: 'Deutsche Welle Documentary'
+      },
+      {
+        id: 'france24_en',
+        name: 'France 24',
+        network: 'France Médias Monde',
+        category: 'NEWS',
+        lang: 'EN',
+        type: 'hls',
+        url: 'https://static.france24.com/live/F24_EN_HI_HLS/live_web.m3u8',
+        fallbackUrl: 'https://www.youtube.com/embed/live_stream?channel=UCQfwfsi5VrQ8yKZ-UWmAEFg',
+        archiveQuery: 'France 24 World Report'
+      },
+      {
+        id: 'aljazeera_en',
+        name: 'Al Jazeera',
+        network: 'AJ Media Network',
+        category: 'NEWS',
+        lang: 'EN',
+        type: 'youtube',
+        url: 'https://www.youtube.com/embed/live_stream?channel=UCNye-wNBqNL5ZzHSJj3l8Bg',
+        archiveQuery: 'Al Jazeera Documentary'
+      },
+      {
+        id: 'nhk_world',
+        name: 'NHK World',
+        network: 'NHK Japan',
+        category: 'NEWS',
+        lang: 'EN',
+        type: 'hls',
+        url: 'https://nhkwlive-ojp.akamaized.net/hls/live/2003459/nhkwlive-ojp-en/index.m3u8',
+        fallbackUrl: 'https://www.youtube.com/embed/live_stream?channel=UCSPEjw8F2nQDtmUKPFNF7_A',
+        archiveQuery: 'NHK Science View Documentary'
+      },
+      {
+        id: 'euronews',
+        name: 'Euronews',
+        network: 'Euronews Lyon',
+        category: 'NEWS',
+        lang: 'EN',
+        type: 'youtube',
+        url: 'https://www.youtube.com/embed/live_stream?channel=UCSrZ3UV4jOidv8ppoVuvW9Q',
+        archiveQuery: 'Euronews Science Futuris'
+      },
+      {
+        id: 'prelinger_archive',
+        name: 'Archive Classic',
+        network: 'Internet Archive MP4',
+        category: 'SCIENCE',
+        lang: 'EN',
+        type: 'direct',
+        url: 'https://archive.org/download/Apollo11Moonwalk-16mmFilm/Apollo11Moonwalk-16mmFilm_512kb.mp4',
+        archiveQuery: 'Apollo 11 Moonwalk Historical Film'
+      }
+    ];
+
+    /**
+     * Official Public News Sources from globalnewsheadlines.html
+     */
+    const OFFICIAL_SOURCES = [
+      {
+        id: 'bbc',
+        name: 'BBC World',
+        region: 'UK',
+        rssUrl: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+        badgeBg: 'bg-red-500/15 text-red-300 border-red-500/30',
+        dotColor: 'bg-red-500',
+        enabled: true,
+      },
+      {
+        id: 'tagesschau',
+        name: 'Tagesschau ARD',
+        region: 'DE',
+        rssUrl: 'https://www.tagesschau.de/xml/rss2/',
+        badgeBg: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+        dotColor: 'bg-blue-500',
+        enabled: true,
+      },
+      {
+        id: 'dw',
+        name: 'Deutsche Welle',
+        region: 'DE/EN',
+        rssUrl: 'https://rss.dw.com/xml/rss-en-all',
+        badgeBg: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        dotColor: 'bg-sky-500',
+        enabled: true,
+      },
+      {
+        id: 'france24',
+        name: 'France 24',
+        region: 'FR',
+        rssUrl: 'https://www.france24.com/en/rss',
+        badgeBg: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        dotColor: 'bg-indigo-500',
+        enabled: true,
+      },
+      {
+        id: 'aljazeera',
+        name: 'Al Jazeera',
+        region: 'INTL',
+        rssUrl: 'https://www.aljazeera.com/xml/rss/all.xml',
+        badgeBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        dotColor: 'bg-amber-500',
+        enabled: true,
+      },
+    ];
+
+    const CORS_RELAYS = [
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+      (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+      (u) => `https://r.jina.ai/${u}`
+    ];
+
+    /**
+     * =========================================================================
+     * 2. PERSISTENT APPLICATION STATE & LOCAL CACHE
+     * =========================================================================
+     */
+    const state = {
+      hlsInstance: null,
+      currentStream: null,
+      antiStutter: false,
+      searchTab: 'ALL',
+      lastCrawlerResults: [],
+      allArticles: [],
+      isFetchingWires: false,
+      wireSearchQuery: '',
+      bottomTickerPaused: false,
+      bottomTickerFilter: 'ALL', // ALL | bbc | tagesschau | dw | france24 | aljazeera
+      customProxyTemplate: localStorage.getItem('nexus_custom_proxy') || '',
+      cachedArticles: JSON.parse(localStorage.getItem('nexus_cached_wire_articles') || '[]')
+    };
+
+    /**
+     * =========================================================================
+     * 3. PERSISTENT UNREACHABLE-CONNECTION & MULTI-PROXY WORKAROUND ENGINE
+     * =========================================================================
+     */
+    async function fetchWithPersistentBridge(targetUrl, options = {}) {
+      const timeoutMs = options.timeout || 8500;
+      const relays = [];
+
+      if (state.customProxyTemplate && state.customProxyTemplate.includes('{url}')) {
+        relays.push((u) => state.customProxyTemplate.replace('{url}', encodeURIComponent(u)));
+      }
+      if (options.tryDirectFirst) {
+        relays.push((u) => u);
+      }
+      // Standard CORS proxies (exclude Jina text-only mirror unless requested)
+      relays.push(CORS_RELAYS[0], CORS_RELAYS[1], CORS_RELAYS[2]);
+      if (options.allowTextMirror) {
+        relays.push(CORS_RELAYS[3]);
+      }
+
+      for (let i = 0; i < relays.length; i++) {
+        const relayUrl = relays[i](targetUrl);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(relayUrl, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!response.ok) continue;
+          const text = await response.text();
+          if (text && text.length > 30) {
+            return { text, relayUsed: i === 0 && options.tryDirectFirst ? 'DIRECT' : `RELAY #${i + 1}` };
+          }
+        } catch (_) {
+          clearTimeout(timer);
+        }
+      }
+      throw new Error('All direct and relay gateways unreachable');
+    }
+
+    /**
+     * Query Internet Archive Wayback Machine CDX API for closest reachable snapshot
+     */
+    async function findWaybackSnapshot(targetUrl) {
+      try {
+        const api = `https://archive.org/wayback/available?url=${encodeURIComponent(targetUrl)}`;
+        const res = await fetch(api);
+        const data = await res.json();
+        const closest = data?.archived_snapshots?.closest;
+        if (closest && closest.available && closest.url) {
+          return closest.url;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    /**
+     * Salvage any unreachable URL: extracts readable text via Jina/CORS relays,
+     * checks Wayback Machine snapshot, extracts embedded MP4/M3U8 streams,
+     * and searches Internet Archive videos on the same topic.
+     */
+    async function salvageUnreachableUrl(targetUrl, fallbackTitle = '') {
+      const inspector = document.getElementById('inspectorContent');
+      const badge = document.getElementById('inspectorBadge');
+      badge.textContent = 'WORKAROUND ENGINE ACTIVE...';
+      badge.className = 'font-mono text-[11px] text-amber-300 animate-pulse';
+
+      inspector.innerHTML = `
+        <div class="space-y-2 font-mono text-xs text-sky-300">
+          <div class="animate-pulse">1/3 Probing direct &amp; CORS relay gateways for ${escapeHtml(targetUrl)}...</div>
+          <div class="text-slate-400">2/3 Querying readable text mirror &amp; Wayback Machine snapshot...</div>
+          <div class="text-slate-400">3/3 Searching open video &amp; science archives for reachable alternatives...</div>
+        </div>
+      `;
+
+      let extractedTitle = fallbackTitle || targetUrl;
+      let extractedText = '';
+      let extractedStreams = [];
+      let sourceMethod = '';
+
+      // Step 1: Attempt HTML & embedded stream extraction via multi-proxy
+      try {
+        const { text: html, relayUsed } = await fetchWithPersistentBridge(targetUrl, { timeout: 9000 });
+        sourceMethod = `Live HTML via ${relayUsed}`;
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        extractedTitle = doc.querySelector('title')?.textContent?.trim() || extractedTitle;
+
+        // Extract playable media URLs (.m3u8, .mp4, .webm, YouTube embeds)
+        const mediaSet = new Set();
+        const mediaRegex = /https?:\/\/[^\s"'<>\\]+\.(?:m3u8|mp4|webm|ogg)(?:\?[^\s"'<>\\]*)?/gi;
+        let m;
+        while ((m = mediaRegex.exec(html)) !== null) {
+          mediaSet.add(m[0]);
+        }
+        doc.querySelectorAll('video source, video, iframe').forEach((el) => {
+          const src = el.getAttribute('src');
+          if (src && (src.includes('.mp4') || src.includes('.m3u8') || src.includes('.webm') || src.includes('youtube.com/embed'))) {
+            mediaSet.add(src.startsWith('//') ? 'https:' + src : src);
+          }
+        });
+        extractedStreams = Array.from(mediaSet).slice(0, 8);
+
+        // Extract readable paragraphs
+        const paragraphs = Array.from(doc.querySelectorAll('article p, main p, p'))
+          .map((p) => p.textContent.replace(/\s+/g, ' ').trim())
+          .filter((t) => t.length > 50);
+        extractedText = paragraphs.slice(0, 5).join('\n\n');
+      } catch (_) {
+        // Step 2: Primary site unreachable -> fallback to Jina Readable Mirror
+        try {
+          const jinaRes = await fetch(`https://r.jina.ai/${targetUrl}`);
+          if (jinaRes.ok) {
+            const md = await jinaRes.text();
+            if (md && md.length > 80) {
+              sourceMethod = 'Unreachable Direct -> Salvaged via Jina Text Mirror';
+              extractedText = md.replace(/[#*`]/g, '').slice(0, 1200);
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Step 3: Parallel lookup for Wayback Machine snapshot & related Archive.org videos
+      const topicKeywords = (fallbackTitle || extractedTitle)
+        .replace(/https?:\/\/[^\s]+/g, '')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 5)
+        .join(' ');
+
+      const [waybackUrl, archiveVideos] = await Promise.all([
+        findWaybackSnapshot(targetUrl),
+        topicKeywords ? searchInternetArchiveDocs(topicKeywords).catch(() => []) : Promise.resolve([])
+      ]);
+
+      badge.textContent = sourceMethod || 'ARCHIVE & SNAPSHOT FALLBACK';
+      badge.className = 'font-mono text-[11px] text-emerald-400';
+
+      inspector.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold">
+                ${escapeHtml(sourceMethod || 'REACHABLE SNAPSHOT & ARCHIVE ALTERNATIVES')}
+              </span>
+              <h3 class="font-bold text-white text-sm mt-1">${escapeHtml(extractedTitle)}</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${
+                waybackUrl
+                  ? `<a href="${escapeAttribute(waybackUrl)}" target="_blank" rel="noopener noreferrer"
+                      class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-mono text-[10px] font-bold">
+                      🏛 WAYBACK SNAPSHOT ↗
+                    </a>`
+                  : ''
+              }
+              <a href="${escapeAttribute(targetUrl)}" target="_blank" rel="noopener noreferrer"
+                class="px-2.5 py-1 rounded-lg bg-hud-800 hover:bg-hud-700 border border-slate-700 text-slate-200 font-mono text-[10px]">
+                DIRECT URL ↗
+              </a>
+            </div>
+          </div>
+
+          ${
+            extractedStreams.length > 0
+              ? `<div class="space-y-1.5">
+                  <div class="font-mono text-[11px] text-sky-400 font-bold">EXTRACTED PLAYABLE STREAMS (${extractedStreams.length}):</div>
+                  ${extractedStreams.map((s, idx) => `
+                    <div class="flex items-center justify-between gap-2 bg-hud-900 border border-slate-800 rounded-lg p-2">
+                      <span class="font-mono text-[11px] text-slate-300 truncate">${escapeHtml(s)}</span>
+                      <button onclick="loadMediaStream({ title: '${escapeAttribute(extractedTitle)} #${idx + 1}', url: '${escapeAttribute(s)}', network: 'SALVAGED STREAM' })"
+                        class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[10px] font-bold shrink-0 cursor-pointer">
+                        ▶ PLAY
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>`
+              : ''
+          }
+
+          ${
+            extractedText
+              ? `<div class="bg-hud-900/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto">${escapeHtml(extractedText)}</div>`
+              : `<div class="text-xs text-amber-300 font-mono">Target site blocked direct text scraping; use the Wayback Snapshot above or play the related Open Archive videos below:</div>`
+          }
+
+          ${
+            archiveVideos.length > 0
+              ? `<div class="space-y-1.5 pt-1 border-t border-slate-800">
+                  <div class="font-mono text-[11px] text-amber-300 font-bold">REACHABLE ARCHIVE VIDEO ALTERNATIVES (${archiveVideos.slice(0, 3).length}):</div>
+                  ${archiveVideos.slice(0, 3).map((v) => `
+                    <div class="flex items-center justify-between gap-2 bg-hud-900 border border-slate-800 rounded-lg p-2">
+                      <span class="text-xs text-slate-200 truncate">${escapeHtml(v.title)}</span>
+                      <button onclick="playArchiveItem('${escapeAttribute(v.identifier)}', '${escapeAttribute(v.title)}')"
+                        class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-mono text-[10px] font-bold shrink-0 cursor-pointer">
+                        ▶ PLAY ARCHIVE
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 4. MULTI-FORMAT VIDEO PLAYER & STREAM WORKAROUND ENGINE
+     * =========================================================================
+     */
+    function detectStreamType(url) {
+      const lower = url.toLowerCase();
+      if (lower.includes('youtube.com/') || lower.includes('youtu.be/')) return 'youtube';
+      if (lower.includes('.m3u8')) return 'hls';
+      if (lower.match(/\.(mp4|webm|ogg|ogv|mov)(\?|$)/)) return 'direct';
+      return 'hls';
+    }
+
+    function normalizeYouTubeEmbed(url) {
+      try {
+        if (url.includes('/embed/')) {
+          return url.includes('autoplay=1') ? url : `${url}${url.includes('?') ? '&' : '?'}autoplay=1`;
+        }
+        const u = new URL(url);
+        if (u.hostname.includes('youtu.be')) {
+          const id = u.pathname.replace('/', '');
+          return `https://www.youtube.com/embed/${id}?autoplay=1`;
+        }
+        const v = u.searchParams.get('v');
+        if (v) return `https://www.youtube.com/embed/${v}?autoplay=1`;
+      } catch (_) {}
+      return url;
+    }
+
+    function loadMediaStream({ title, url, type, fallbackUrl, network, archiveQuery }) {
+      const cleanUrl = (url || '').trim();
+      if (!cleanUrl) return;
+
+      const resolvedType = type || detectStreamType(cleanUrl);
+      state.currentStream = { title, url: cleanUrl, type: resolvedType, fallbackUrl, network, archiveQuery };
+
+      const videoEl = document.getElementById('nativeVideo');
+      const iframeEl = document.getElementById('embedIframe');
+      const overlayEl = document.getElementById('playerOverlay');
+      const titleEl = document.getElementById('nowPlayingTitle');
+      const badgeEl = document.getElementById('streamFormatBadge');
+      const qualitySelect = document.getElementById('hlsQualitySelect');
+
+      titleEl.textContent = network ? `${title} — ${network}` : title;
+      overlayEl.classList.add('hidden');
+
+      if (state.hlsInstance) {
+        state.hlsInstance.destroy();
+        state.hlsInstance = null;
+      }
+      qualitySelect.innerHTML = '<option value="-1">AUTO (ABR)</option>';
+
+      if (resolvedType === 'youtube') {
+        badgeEl.textContent = 'YOUTUBE LIVE / HD';
+        badgeEl.className = 'px-2 py-0.5 rounded-md bg-red-500/20 border border-red-500/40 text-red-300 font-mono text-[11px] font-bold uppercase shrink-0';
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+        videoEl.classList.add('hidden');
+        iframeEl.classList.remove('hidden');
+        iframeEl.src = normalizeYouTubeEmbed(cleanUrl);
+        document.getElementById('playerBitrateText').textContent = 'YT ADAPTIVE';
+        return;
+      }
+
+      iframeEl.src = 'about:blank';
+      iframeEl.classList.add('hidden');
+      videoEl.classList.remove('hidden');
+
+      if (resolvedType === 'hls' && window.Hls && Hls.isSupported()) {
+        badgeEl.textContent = 'HLS .M3U8';
+        badgeEl.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono text-[11px] font-bold uppercase shrink-0';
+
+        const hlsConfig = state.antiStutter
+          ? { maxBufferLength: 60, maxMaxBufferLength: 120, startLevel: 0, capLevelToPlayerSize: true, fragLoadingMaxRetry: 6 }
+          : { maxBufferLength: 30, enableWorker: true, lowLatencyMode: true };
+
+        const hls = new Hls(hlsConfig);
+        state.hlsInstance = hls;
+        hls.loadSource(cleanUrl);
+        hls.attachMedia(videoEl);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          if (data.levels && data.levels.length > 0) {
+            data.levels.forEach((lvl, idx) => {
+              const opt = document.createElement('option');
+              opt.value = idx;
+              opt.textContent = lvl.height ? `${lvl.height}p (${Math.round((lvl.bitrate || 0) / 1000)}k)` : `Tier ${idx + 1}`;
+              qualitySelect.appendChild(opt);
+            });
+          }
+          videoEl.play().catch(() => {});
+        });
+
+        hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+          const lvl = hls.levels[data.level];
+          if (lvl) {
+            document.getElementById('playerBitrateText').textContent = lvl.height
+              ? `${lvl.height}p • ${Math.round((lvl.bitrate || 0) / 1000)}kbps`
+              : 'HLS STREAM';
+          }
+        });
+
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            if (fallbackUrl) {
+              showToast(`Primary stream unreachable; auto-switching to backup mirror for ${title}.`);
+              loadMediaStream({ title, url: fallbackUrl, type: detectStreamType(fallbackUrl), fallbackUrl: null, network, archiveQuery });
+            } else {
+              showPlayerOverlay(
+                'Primary Stream Unreachable on Current Network',
+                `HLS Error (${data.details}). Click below to auto-load a reachable Internet Archive video or route via proxy.`
+              );
+            }
+          }
+        });
+      } else {
+        badgeEl.textContent = resolvedType === 'hls' ? 'NATIVE HLS' : 'ARCHIVE / MP4';
+        badgeEl.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-bold uppercase shrink-0';
+        videoEl.src = cleanUrl;
+        videoEl.playbackRate = parseFloat(document.getElementById('playbackRateSelect').value || '1');
+        videoEl.onerror = () => {
+          showPlayerOverlay('Direct Video Unreachable', 'Engaging automatic Internet Archive fallback search...');
+        };
+        videoEl.play().catch(() => {});
+        document.getElementById('playerBitrateText').textContent = 'DIRECT VIDEO';
+      }
+    }
+
+    function showPlayerOverlay(title, sub) {
+      document.getElementById('playerOverlayTitle').textContent = title;
+      document.getElementById('playerOverlaySub').textContent = sub;
+      document.getElementById('playerOverlay').classList.remove('hidden');
+    }
+
+    async function engageStreamWorkaround() {
+      const query = state.currentStream?.archiveQuery || state.currentStream?.title || 'NASA Science Documentary';
+      showToast(`Searching reachable Internet Archive videos for "${query}"...`);
+      const docs = await searchInternetArchiveDocs(query).catch(() => []);
+      if (docs.length > 0) {
+        await playArchiveItem(docs[0].identifier, docs[0].title);
+      } else {
+        loadMediaStream({
+          title: 'Apollo 11 Moonwalk Historical Film (Archive Mirror)',
+          url: 'https://archive.org/download/Apollo11Moonwalk-16mmFilm/Apollo11Moonwalk-16mmFilm_512kb.mp4',
+          type: 'direct',
+          network: 'INTERNET ARCHIVE MIRROR'
+        });
+      }
+    }
+
+    function retryCurrentStreamWithProxy() {
+      if (!state.currentStream) return;
+      const proxied = CORS_RELAYS[0](state.currentStream.url);
+      loadMediaStream({ ...state.currentStream, url: proxied, fallbackUrl: null });
+    }
+
+    function openCurrentExternally() {
+      if (state.currentStream?.url) {
+        window.open(state.currentStream.url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function changeHlsQuality(levelIndex) {
+      if (state.hlsInstance) {
+        state.hlsInstance.currentLevel = parseInt(levelIndex, 10);
+      }
+    }
+
+    function changePlaybackRate(rate) {
+      document.getElementById('nativeVideo').playbackRate = parseFloat(rate);
+    }
+
+    function toggleAntiStutter() {
+      state.antiStutter = !state.antiStutter;
+      const btn = document.getElementById('antiStutterBtn');
+      if (state.antiStutter) {
+        btn.textContent = '🛡 BUFFER: ANTI-STUTTER';
+        btn.classList.add('border-emerald-500/50', 'text-emerald-300');
+        showToast('Deep anti-stutter buffer activated for unstable connections.');
+      } else {
+        btn.textContent = '🛡 BUFFER: STANDARD';
+        btn.classList.remove('border-emerald-500/50', 'text-emerald-300');
+      }
+      if (state.currentStream && state.currentStream.type === 'hls') {
+        loadMediaStream(state.currentStream);
+      }
+    }
+
+    async function togglePictureInPicture() {
+      const videoEl = document.getElementById('nativeVideo');
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+        } else if (!videoEl.classList.contains('hidden')) {
+          await videoEl.requestPictureInPicture();
+        }
+      } catch (_) {
+        showToast('Picture-in-Picture is available once native video playback starts.');
+      }
+    }
+
+    function copyCurrentStreamUrl() {
+      if (!state.currentStream) return;
+      const temp = document.createElement('input');
+      temp.value = state.currentStream.url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Stream URL copied to clipboard.');
+    }
+
+    function handleCustomStreamSubmit(e) {
+      e.preventDefault();
+      const raw = document.getElementById('customStreamInput').value.trim();
+      if (!raw) return;
+      const fullUrl = raw.startsWith('http') ? raw : `https://${raw}`;
+      if (!fullUrl.match(/\.(m3u8|mp4|webm|ogg|ogv|mov)(\?|$)/i) && !fullUrl.includes('youtube.com') && !fullUrl.includes('youtu.be')) {
+        salvageUnreachableUrl(fullUrl);
+      } else {
+        loadMediaStream({ title: 'Custom Broadcast / Archive Stream', url: fullUrl, network: 'DIRECT INPUT' });
+      }
+    }
+
+    function crawlInputUrl() {
+      const raw = document.getElementById('customStreamInput').value.trim();
+      if (!raw) {
+        showToast('Enter any URL in the stream bar to crawl or salvage reachable text & video.');
+        return;
+      }
+      const fullUrl = raw.startsWith('http') ? raw : `https://${raw}`;
+      salvageUnreachableUrl(fullUrl);
+    }
+
+    function renderLiveChannels(categoryFilter = 'ALL') {
+      const grid = document.getElementById('liveChannelGrid');
+      const filtered = categoryFilter === 'ALL'
+        ? BROADCAST_CHANNELS
+        : BROADCAST_CHANNELS.filter((c) => c.category === categoryFilter);
+
+      grid.innerHTML = filtered.map((ch) => {
+        const isActive = state.currentStream && state.currentStream.title === ch.name;
+        return `
+          <button onclick="selectChannelById('${ch.id}')"
+            class="text-left p-2.5 rounded-xl border transition flex flex-col justify-between gap-1 cursor-pointer ${
+              isActive
+                ? 'bg-sky-600/20 border-sky-500 text-white shadow-md shadow-sky-500/10'
+                : 'bg-hud-850 hover:bg-hud-800 border-slate-800 text-slate-200'
+            }">
+            <div class="flex items-center justify-between w-full gap-1">
+              <span class="font-bold text-xs truncate">${escapeHtml(ch.name)}</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-hud-950 ${
+                ch.category === 'SCIENCE' ? 'text-emerald-400' : 'text-sky-400'
+              }">${escapeHtml(ch.lang)}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ch.network)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectChannelById(id) {
+      const ch = BROADCAST_CHANNELS.find((c) => c.id === id);
+      if (!ch) return;
+      loadMediaStream({
+        title: ch.name,
+        url: ch.url,
+        type: ch.type,
+        fallbackUrl: ch.fallbackUrl,
+        network: ch.network,
+        archiveQuery: ch.archiveQuery
+      });
+      renderLiveChannels(document.querySelector('.ch-filter-btn.bg-sky-600')?.dataset.region || 'ALL');
+    }
+
+    function filterChannels(region) {
+      document.querySelectorAll('.ch-filter-btn').forEach((btn) => {
+        btn.className = btn.dataset.region === region
+          ? 'ch-filter-btn px-2.5 py-1 rounded-lg bg-sky-600 text-white'
+          : 'ch-filter-btn px-2.5 py-1 rounded-lg bg-hud-850 text-slate-400 hover:text-white';
+      });
+      renderLiveChannels(region);
+    }
+
+    /**
+     * =========================================================================
+     * 5. OPEN SCIENCE, ARCHIVE VIDEO, OPEN LIBRARY & LIVE WEB CRAWLER
+     * =========================================================================
+     */
+    function setSearchTab(tab) {
+      state.searchTab = tab;
+      document.querySelectorAll('.search-tab-btn').forEach((btn) => {
+        btn.className = btn.dataset.tab === tab
+          ? 'search-tab-btn px-2.5 py-1.5 rounded-xl bg-sky-600 text-white font-semibold'
+          : 'search-tab-btn px-2.5 py-1.5 rounded-xl bg-hud-850 text-slate-300 hover:text-white border border-slate-800';
+      });
+      if (state.lastCrawlerResults.length > 0) {
+        renderCrawlerResults(state.lastCrawlerResults);
+      }
+    }
+
+    function quickArchiveTopic(topic) {
+      document.getElementById('unifiedSearchInput').value = topic;
+      executeUnifiedSearch(new Event('submit'));
+    }
+
+    async function executeUnifiedSearch(e) {
+      if (e) e.preventDefault();
+      const query = document.getElementById('unifiedSearchInput').value.trim() || 'Space Science Documentary';
+      const statusEl = document.getElementById('searchStatusIndicator');
+      const container = document.getElementById('searchResultsContainer');
+
+      statusEl.textContent = 'CRAWLING OPEN REPOSITORIES...';
+      statusEl.className = 'font-mono text-[11px] text-sky-400 animate-pulse';
+
+      container.innerHTML = `
+        <div class="p-6 text-center space-y-2 font-mono text-xs text-slate-400">
+          <div class="w-7 h-7 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <div>Crawling Internet Archive Videos, OpenAlex Science Papers, Open Library Books, Wikimedia Commons &amp; Live News for "${escapeHtml(query)}"...</div>
+        </div>
+      `;
+
+      const settled = await Promise.allSettled([
+        searchInternetArchiveDocs(query),
+        searchOpenAlexScience(query),
+        searchOpenLibraryBooks(query),
+        searchWikimediaCommonsVideo(query),
+        searchWikipediaLive(query),
+        searchWireKeywordMatches(query)
+      ]);
+
+      const merged = [];
+      settled.forEach((res) => {
+        if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+          merged.push(...res.value);
+        }
+      });
+
+      state.lastCrawlerResults = merged;
+      statusEl.textContent = `${merged.length} OPEN ITEMS`;
+      statusEl.className = 'font-mono text-[11px] text-emerald-400';
+      renderCrawlerResults(merged);
+    }
+
+    // 5A. Internet Archive Videos & Historical Broadcasts
+    async function searchInternetArchiveDocs(query) {
+      const api = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(
+        `(${query}) AND mediatype:(movies)`
+      )}&fl[]=identifier,title,description,year&rows=8&page=1&output=json`;
+
+      const res = await fetch(api);
+      const data = await res.json();
+      return (data?.response?.docs || []).map((d) => ({
+        category: 'ARCHIVE_VIDEO',
+        source: 'INTERNET ARCHIVE',
+        badgeColor: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+        title: d.title || d.identifier,
+        snippet: (Array.isArray(d.description) ? d.description[0] : d.description || 'Open-access historical & educational video archive.').replace(/<[^>]*>?/gm, '').slice(0, 210),
+        meta: d.year ? `YEAR: ${d.year}` : 'VIDEO ARCHIVE',
+        identifier: d.identifier,
+        url: `https://archive.org/details/${d.identifier}`,
+        playableType: 'archive_id'
+      }));
+    }
+
+    async function playArchiveItem(identifier, title) {
+      showToast(`Resolving playable MP4/WebM stream from Internet Archive for "${title}"...`);
+      try {
+        const metaRes = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`);
+        const meta = await metaRes.json();
+        const files = meta?.files || [];
+        const videoFile = files.find((f) => f.name && f.name.toLowerCase().endsWith('.mp4'))
+          || files.find((f) => f.name && f.name.toLowerCase().endsWith('.webm'))
+          || files.find((f) => f.name && f.name.toLowerCase().endsWith('.ogv'));
+
+        if (videoFile) {
+          const streamUrl = `https://archive.org/download/${encodeURIComponent(identifier)}/${encodeURIComponent(videoFile.name)}`;
+          loadMediaStream({ title, url: streamUrl, type: 'direct', network: 'INTERNET ARCHIVE' });
+        } else {
+          window.open(`https://archive.org/details/${identifier}`, '_blank', 'noopener,noreferrer');
+        }
+      } catch (_) {
+        window.open(`https://archive.org/details/${identifier}`, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    // 5B. OpenAlex Open Science Research Papers & Preprints
+    async function searchOpenAlexScience(query) {
+      const api = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=6`;
+      const res = await fetch(api);
+      const data = await res.json();
+      return (data?.results || []).map((w) => {
+        const authors = (w.authorships || []).slice(0, 2).map((a) => a.author?.display_name).filter(Boolean).join(', ');
+        const oaUrl = w.open_access?.oa_url || w.doi || w.id;
+        return {
+          category: 'SCIENCE',
+          source: 'OPENALEX SCIENCE',
+          badgeColor: 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
+          title: w.display_name || 'Scientific Publication',
+          snippet: `${authors ? `Authors: ${authors}. ` : ''}Published ${w.publication_year || ''} • Citations: ${w.cited_by_count ?? 0}. Open-access scientific research index.`,
+          meta: w.open_access?.is_oa ? 'OPEN ACCESS PDF/TEXT' : `YEAR: ${w.publication_year || ''}`,
+          url: oaUrl,
+          playableType: 'web'
+        };
+      });
+    }
+
+    // 5C. Open Library Books & Digital Texts
+    async function searchOpenLibraryBooks(query) {
+      const api = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=6`;
+      const res = await fetch(api);
+      const data = await res.json();
+      return (data?.docs || []).map((b) => {
+        const author = Array.isArray(b.author_name) ? b.author_name[0] : 'Open Library Archive';
+        const url = b.key ? `https://openlibrary.org${b.key}` : 'https://openlibrary.org';
+        return {
+          category: 'LIBRARY',
+          source: 'OPEN LIBRARY',
+          badgeColor: 'text-purple-300 bg-purple-500/15 border-purple-500/30',
+          title: b.title || 'Archived Book',
+          snippet: `Author: ${author} • First published: ${b.first_publish_year || 'Archive'}. Digital lending & open bibliographic archive.`,
+          meta: b.has_fulltext ? 'FULL TEXT READABLE' : 'LIBRARY RECORD',
+          url,
+          playableType: 'web'
+        };
+      });
+    }
+
+    // 5D. Wikimedia Commons Open Video
+    async function searchWikimediaCommonsVideo(query) {
+      const api = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+        `${query} filetype:video`
+      )}&gsrnamespace=6&gsrlimit=5&prop=videoinfo&viprop=url&format=json&origin=*`;
+
+      const res = await fetch(api);
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      return pages
+        .filter((p) => p.videoinfo && p.videoinfo[0]?.url)
+        .map((p) => ({
+          category: 'ARCHIVE_VIDEO',
+          source: 'WIKIMEDIA VIDEO',
+          badgeColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+          title: p.title.replace(/^File:/, ''),
+          snippet: 'Open-license educational & scientific video stream from Wikimedia Commons.',
+          meta: 'WEBM / OGV STREAM',
+          url: p.videoinfo[0].url,
+          playableType: 'direct'
+        }));
+    }
+
+    // 5E. Wikipedia Live Knowledge & News Summaries
+    async function searchWikipediaLive(query) {
+      const api = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+        query
+      )}&srlimit=5&format=json&origin=*`;
+      const res = await fetch(api);
+      const data = await res.json();
+      return (data?.query?.search || []).map((item) => ({
+        category: 'NEWS',
+        source: 'WIKIPEDIA LIVE',
+        badgeColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        title: item.title,
+        snippet: item.snippet.replace(/<[^>]*>?/gm, ''),
+        meta: 'OPEN ENCYCLOPEDIA',
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`,
+        playableType: 'web'
+      }));
+    }
+
+    // 5F. Match Live News Wire Articles
+    async function searchWireKeywordMatches(query) {
+      const q = query.toLowerCase();
+      return state.allArticles
+        .filter((a) => a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((a) => ({
+          category: 'NEWS',
+          source: a.sourceName.toUpperCase(),
+          badgeColor: 'text-rose-300 bg-rose-500/15 border-rose-500/30',
+          title: a.title,
+          snippet: a.summary || 'Official public broadcaster dispatch.',
+          meta: formatPubTime(a.timestamp),
+          url: a.link,
+          playableType: 'web'
+        }));
+    }
+
+    function renderCrawlerResults(results) {
+      const container = document.getElementById('searchResultsContainer');
+      const filtered = state.searchTab === 'ALL'
+        ? results
+        : results.filter((r) => r.category === state.searchTab);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center bg-hud-950/70 border border-slate-800 rounded-xl text-xs text-slate-400">
+            No items in this category tab. Switch to <button onclick="setSearchTab('ALL')" class="text-sky-400 underline cursor-pointer">ALL OPEN SOURCES</button> to view all results.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => `
+        <article class="p-3.5 rounded-xl bg-hud-950/85 hover:bg-hud-850/90 border border-slate-800/90 transition space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold uppercase ${item.badgeColor}">
+              ${escapeHtml(item.source)}
+            </span>
+            <span class="font-mono text-[10px] text-slate-500">${escapeHtml(item.meta || '')}</span>
+          </div>
+
+          <h3 class="text-xs sm:text-sm font-semibold text-white leading-snug">
+            ${escapeHtml(item.title)}
+          </h3>
+
+          <p class="text-xs text-slate-400 line-clamp-3 leading-relaxed">
+            ${escapeHtml(item.snippet)}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            ${
+              item.playableType === 'archive_id'
+                ? `<button onclick="playArchiveItem('${escapeAttribute(item.identifier)}', '${escapeAttribute(item.title)}')"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[11px] font-bold transition cursor-pointer">
+                    ▶ PLAY ARCHIVE VIDEO
+                  </button>`
+                : item.playableType === 'direct'
+                ? `<button onclick="loadMediaStream({ title: '${escapeAttribute(item.title)}', url: '${escapeAttribute(item.url)}', type: 'direct', network: '${escapeAttribute(item.source)}' })"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[11px] font-bold transition cursor-pointer">
+                    ▶ PLAY VIDEO
+                  </button>`
+                : `<button onclick="salvageUnreachableUrl('${escapeAttribute(item.url)}', '${escapeAttribute(item.title)}')"
+                    class="px-3 py-1.5 rounded-lg bg-hud-800 hover:bg-hud-700 border border-slate-700 text-sky-300 font-mono text-[11px] transition cursor-pointer">
+                    🕷 SALVAGE / READ MIRROR
+                  </button>`
+            }
+            <a href="${escapeAttribute(item.url)}" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-lg bg-hud-900 hover:bg-hud-800 border border-slate-800 text-slate-300 font-mono text-[11px] transition">
+              SOURCE ↗
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 6. SECTION 2: INTEGRATED GLOBAL NEWS HEADLINES ENGINE + BOTTOM TICKER
+     * =========================================================================
+     */
+    function cleanText(rawHtml) {
+      if (!rawHtml) return '';
+      const temp = document.createElement('div');
+      temp.innerHTML = rawHtml;
+      return (temp.textContent || temp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function formatPubTime(timestamp) {
+      if (!timestamp || isNaN(timestamp)) return 'Recent';
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffMins = Math.floor((now - date) / 60000);
+
+      if (diffMins >= 0 && diffMins < 1) return 'Just now';
+      if (diffMins >= 1 && diffMins < 60) return `${diffMins}m ago`;
+
+      const isToday =
+        date.getDate() === now.getDate() &&
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear();
+
+      if (isToday) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      return date.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
+        ' ' +
+        date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function fetchViaRss2Json(source) {
+      const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.rssUrl)}`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const res = await fetch(endpoint, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.status !== 'ok' || !Array.isArray(data.items)) {
+          throw new Error('Invalid rss2json response');
+        }
+
+        return data.items.map((item) => {
+          const parsedDate = item.pubDate ? Date.parse(item.pubDate.replace(' ', 'T') + 'Z') : Date.now();
+          return {
+            sourceId: source.id,
+            sourceName: source.name,
+            badgeBg: source.badgeBg,
+            dotColor: source.dotColor,
+            title: cleanText(item.title),
+            summary: cleanText(item.description || item.content || ''),
+            link: item.link || source.rssUrl,
+            timestamp: isNaN(parsedDate) ? Date.now() : parsedDate,
+          };
+        });
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw err;
+      }
+    }
+
+    async function fetchViaMultiRelayXml(source) {
+      const { text: xmlString } = await fetchWithPersistentBridge(source.rssUrl, { timeout: 9000 });
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
+      const items = Array.from(xmlDoc.querySelectorAll('item, entry'));
+      if (!items.length) throw new Error('No RSS items in XML');
+
+      return items.map((node) => {
+        const title = cleanText(node.querySelector('title')?.textContent || '');
+        const desc = cleanText(node.querySelector('description, summary, content')?.textContent || '');
+        const linkNode = node.querySelector('link');
+        const link = (linkNode?.getAttribute('href') || linkNode?.textContent || source.rssUrl).trim();
+        const pubRaw = node.querySelector('pubDate, published, updated')?.textContent || '';
+        const parsedDate = pubRaw ? Date.parse(pubRaw) : Date.now();
+
+        return {
+          sourceId: source.id,
+          sourceName: source.name,
+          badgeBg: source.badgeBg,
+          dotColor: source.dotColor,
+          title,
+          summary: desc,
+          link,
+          timestamp: isNaN(parsedDate) ? Date.now() : parsedDate,
+        };
+      });
+    }
+
+    async function fetchOfficialSource(source) {
+      try {
+        return await fetchViaRss2Json(source);
+      } catch (_) {
+        try {
+          return await fetchViaMultiRelayXml(source);
+        } catch (err) {
+          console.warn(`Primary & relay RSS unreachable for ${source.name}:`, err);
+          return [];
+        }
+      }
+    }
+
+    async function loadAllFeeds(manual = false) {
+      if (state.isFetchingWires) return;
+      state.isFetchingWires = true;
+      setWireLiveStatus('syncing', 'Syncing Official Feeds...');
+      document.getElementById('refreshIcon').classList.add('animate-spin');
+
+      const results = await Promise.all(
+        OFFICIAL_SOURCES.map((source) => fetchOfficialSource(source))
+      );
+
+      let merged = results.flat().filter((item) => item.title && item.link);
+
+      // Persistent Workaround: If live RSS proxies are temporarily unreachable, restore cached wire + query Wikipedia Current Events
+      if (merged.length === 0) {
+        if (state.cachedArticles.length > 0) {
+          merged = state.cachedArticles;
+          showToast('Live RSS gateways unreachable — loaded persistent local cache.');
+        } else {
+          try {
+            const wikiFallback = await searchWikipediaLive('Breaking World News 2026');
+            merged = wikiFallback.map((w) => ({
+              sourceId: 'bbc',
+              sourceName: 'Wiki News Fallback',
+              badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+              dotColor: 'bg-emerald-400',
+              title: w.title,
+              summary: w.snippet,
+              link: w.url,
+              timestamp: Date.now()
+            }));
+          } catch (_) {}
+        }
+      }
+
+      // Deduplicate and sort newest first
+      const seen = new Set();
+      const uniqueArticles = [];
+      for (const article of merged) {
+        const key = article.link || article.title;
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueArticles.push(article);
+        }
+      }
+      uniqueArticles.sort((a, b) => b.timestamp - a.timestamp);
+      state.allArticles = uniqueArticles;
+
+      if (uniqueArticles.length > 0) {
+        localStorage.setItem('nexus_cached_wire_articles', JSON.stringify(uniqueArticles.slice(0, 80)));
+      }
+
+      state.isFetchingWires = false;
+      document.getElementById('refreshIcon').classList.remove('animate-spin');
+
+      if (state.allArticles.length > 0) {
+        setWireLiveStatus('live', `Live • ${state.allArticles.length} Stories`);
+        document.getElementById('lastUpdatedText').textContent = `Last synced: ${new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        })}`;
+        if (manual) showToast(`Synchronized ${state.allArticles.length} global wire headlines.`);
+      } else {
+        setWireLiveStatus('offline', 'Mirror Mode Active');
+      }
+
+      renderWireTable();
+      renderBottomTicker();
+    }
+
+    function setWireLiveStatus(mode, label) {
+      const badge = document.getElementById('liveBadge');
+      const dot = document.getElementById('liveDot');
+      document.getElementById('liveStatusText').textContent = label;
+
+      if (mode === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } else if (mode === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      }
+    }
+
+    function renderSourceToggles() {
+      const container = document.getElementById('sourceToggles');
+      container.innerHTML = OFFICIAL_SOURCES.map((src) => {
+        const activeClasses = src.enabled
+          ? 'bg-sky-600/20 text-white border-sky-500/60 shadow-xs'
+          : 'bg-hud-950 text-slate-400 border-slate-800 hover:bg-hud-850';
+        const dotClasses = src.enabled ? src.dotColor : 'bg-slate-600';
+
+        return `
+          <button
+            type="button"
+            data-source-id="${src.id}"
+            aria-pressed="${src.enabled}"
+            class="source-toggle-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${activeClasses}"
+          >
+            <span class="w-2 h-2 rounded-full ${dotClasses}"></span>
+            <span>${escapeHtml(src.name)}</span>
+            <span class="text-[10px] opacity-75 font-mono">${escapeHtml(src.region)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.source-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-source-id');
+          const target = OFFICIAL_SOURCES.find((s) => s.id === id);
+          if (target) {
+            target.enabled = !target.enabled;
+            renderSourceToggles();
+            renderWireTable();
+            renderBottomTicker();
+          }
+        });
+      });
+    }
+
+    function highlightMatch(text, query) {
+      const safeText = escapeHtml(text);
+      if (!query) return safeText;
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQuery})`, 'gi');
+      return safeText.replace(
+        regex,
+        '<mark class="bg-amber-400/30 text-amber-200 px-0.5 rounded font-semibold">$1</mark>'
+      );
+    }
+
+    function renderWireTable() {
+      const tbody = document.getElementById('newsTableBody');
+      const counter = document.getElementById('resultCounter');
+      const enabledIds = new Set(OFFICIAL_SOURCES.filter((s) => s.enabled).map((s) => s.id));
+      const q = state.wireSearchQuery.trim().toLowerCase();
+
+      const filtered = state.allArticles.filter((article) => {
+        if (!enabledIds.has(article.sourceId)) return false;
+        if (!q) return true;
+        return (
+          article.title.toLowerCase().includes(q) ||
+          article.summary.toLowerCase().includes(q) ||
+          article.sourceName.toLowerCase().includes(q)
+        );
+      });
+
+      counter.textContent = `${filtered.length} ${filtered.length === 1 ? 'headline' : 'headlines'}`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-10 px-6 text-center">
+              <div class="max-w-lg mx-auto space-y-2.5">
+                <p class="text-sm font-semibold text-white">
+                  ${
+                    state.allArticles.length === 0
+                      ? 'Synchronizing official public broadcaster wires...'
+                      : `No cached wire headlines matched "${escapeHtml(state.wireSearchQuery)}"`
+                  }
+                </p>
+                ${
+                  state.wireSearchQuery.trim()
+                    ? `<button onclick="quickArchiveTopic('${escapeAttribute(state.wireSearchQuery.trim())}')"
+                        class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition cursor-pointer">
+                        Search Open Science, Archives &amp; Live Web for "${escapeHtml(state.wireSearchQuery.trim())}" ↑
+                      </button>`
+                    : ''
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item) => {
+        const shortSummary =
+          item.summary && item.summary.toLowerCase() !== item.title.toLowerCase()
+            ? item.summary.slice(0, 125) + (item.summary.length > 125 ? '…' : '')
+            : '';
+
+        return `
+          <tr class="hover:bg-hud-850/80 transition-colors group">
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-mono text-slate-400">
+              ${escapeHtml(formatPubTime(item.timestamp))}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${item.badgeBg}">
+                <span class="w-1.5 h-1.5 rounded-full ${item.dotColor}"></span>
+                ${escapeHtml(item.sourceName)}
+              </span>
+            </td>
+            <td class="py-3 px-4 max-w-2xl">
+              <div class="truncate text-slate-100 font-medium">
+                <a
+                  href="${escapeAttribute(item.link)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-sky-300 hover:underline underline-offset-2 transition-colors"
+                  title="${escapeHtml(item.title)}"
+                >
+                  ${highlightMatch(item.title, state.wireSearchQuery.trim())}
+                </a>
+                ${
+                  shortSummary
+                    ? `<span class="text-slate-400 font-normal text-xs ml-2">— ${highlightMatch(shortSummary, state.wireSearchQuery.trim())}</span>`
+                    : ''
+                }
+              </div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="salvageUnreachableUrl('${escapeAttribute(item.link)}', '${escapeAttribute(item.title)}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition cursor-pointer"
+                  title="Extract readable text, cached snapshot & related archive videos if link is unreachable"
+                >
+                  Salvage
+                </button>
+                <a
+                  href="${escapeAttribute(item.link)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition"
+                >
+                  <span>Read</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 7. PERSISTENT BOTTOM GLOBAL HEADLINES TICKER MARQUEE
+     * =========================================================================
+     */
+    function renderBottomTicker() {
+      const track = document.getElementById('bottomTickerTrack');
+      const items = state.bottomTickerFilter === 'ALL'
+        ? state.allArticles
+        : state.allArticles.filter((a) => a.sourceId === state.bottomTickerFilter);
+
+      if (!items.length) return;
+
+      const buildTickerItem = (item) => `
+        <button type="button" onclick="salvageUnreachableUrl('${escapeAttribute(item.link)}', '${escapeAttribute(item.title)}')"
+          class="inline-flex items-center gap-2 hover:text-sky-300 transition text-left group shrink-0 cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${item.badgeBg}">
+            ${escapeHtml(item.sourceName)}
+          </span>
+          <span class="group-hover:underline">${escapeHtml(item.title)}</span>
+          <span class="text-slate-600 ml-3">◆</span>
+        </button>
+      `;
+
+      const slice = items.slice(0, 32);
+      const singleHtml = slice.map(buildTickerItem).join('');
+      track.innerHTML = singleHtml + singleHtml;
+      const durationSec = Math.max(50, Math.min(180, slice.length * 4.5));
+      track.style.setProperty('--ticker-duration', `${durationSec}s`);
+    }
+
+    function toggleBottomTickerPause() {
+      state.bottomTickerPaused = !state.bottomTickerPaused;
+      const vp = document.getElementById('bottomTickerViewport');
+      const btn = document.getElementById('bottomTickerPauseBtn');
+      if (state.bottomTickerPaused) {
+        vp.classList.add('ticker-paused');
+        btn.textContent = '▶';
+      } else {
+        vp.classList.remove('ticker-paused');
+        btn.textContent = '❚❚';
+      }
+    }
+
+    function cycleBottomTickerFilter() {
+      const ids = ['ALL', ...OFFICIAL_SOURCES.map((s) => s.id)];
+      const next = ids[(ids.indexOf(state.bottomTickerFilter) + 1) % ids.length];
+      state.bottomTickerFilter = next;
+      const srcObj = OFFICIAL_SOURCES.find((s) => s.id === next);
+      document.getElementById('bottomTickerFilterLabel').textContent = srcObj ? srcObj.name.toUpperCase() : 'ALL WIRES';
+      renderBottomTicker();
+    }
+
+    /**
+     * =========================================================================
+     * 8. MODAL, TOAST & ESCAPING UTILITIES
+     * =========================================================================
+     */
+    function toggleWorkaroundModal() {
+      const modal = document.getElementById('workaroundModal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        document.getElementById('customProxyInput').value = state.customProxyTemplate;
+      }
+    }
+
+    function saveCustomProxy() {
+      const val = document.getElementById('customProxyInput').value.trim();
+      state.customProxyTemplate = val;
+      localStorage.setItem('nexus_custom_proxy', val);
+      showToast(val ? 'Custom relay gateway saved to persistent workaround chain.' : 'Cleared custom relay; using 5-tier default chain.');
+    }
+
+    function runModalSalvage() {
+      const raw = document.getElementById('modalSalvageInput').value.trim();
+      if (!raw) return;
+      const fullUrl = raw.startsWith('http') ? raw : `https://${raw}`;
+      toggleWorkaroundModal();
+      salvageUnreachableUrl(fullUrl);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 4500);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttribute(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    /**
+     * =========================================================================
+     * 9. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    const wireSearchInput = document.getElementById('wireSearchInput');
+    const clearWireSearchBtn = document.getElementById('clearWireSearchBtn');
+
+    wireSearchInput.addEventListener('input', (e) => {
+      state.wireSearchQuery = e.target.value;
+      clearWireSearchBtn.classList.toggle('hidden', state.wireSearchQuery.length === 0);
+      renderWireTable();
+    });
+
+    clearWireSearchBtn.addEventListener('click', () => {
+      state.wireSearchQuery = '';
+      wireSearchInput.value = '';
+      clearWireSearchBtn.classList.add('hidden');
+      renderWireTable();
+    });
+
+    document.querySelectorAll('.wire-topic-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const topic = chip.getAttribute('data-topic') || '';
+        state.wireSearchQuery = topic;
+        wireSearchInput.value = topic;
+        clearWireSearchBtn.classList.remove('hidden');
+        renderWireTable();
+      });
+    });
+
+    document.getElementById('selectAllSourcesBtn').addEventListener('click', () => {
+      OFFICIAL_SOURCES.forEach((s) => (s.enabled = true));
+      renderSourceToggles();
+      renderWireTable();
+      renderBottomTicker();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadAllFeeds(true);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLiveChannels('ALL');
+      selectChannelById('nasa_tv');
+
+      // Populate initial open science, archive video & library crawler feed
+      quickArchiveTopic('Space Science Documentary');
+
+      // Initialize Section 2 Official Global News Wire & Bottom Ticker
+      renderSourceToggles();
+      loadAllFeeds(false);
+      setInterval(() => loadAllFeeds(false), 240000);
+    });
+  </script>
+</body>
+</html>
